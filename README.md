@@ -6,6 +6,22 @@
 
 ![Halaman depan Tartil Studio](docs/gambar/depan.png)
 
+## Contoh hasil
+
+Satu rekaman An-Naba' 1–40 (4 menit 56 detik), dengan gaya Studio. Ayatnya dikenali dalam 23 detik di Mac mini, dan satu ayat ditandai untuk diperiksa.
+
+**YouTube, 16:9:** seluruh rekaman menjadi satu video.
+
+![Contoh video YouTube](docs/gambar/contoh-youtube.jpg)
+
+**Reels, Shorts, TikTok, 9:16:** layar penuh, dengan bingkai diatur supaya wajah qari terlihat.
+
+![Contoh video Reels](docs/gambar/contoh-reels.jpg)
+
+**Potong otomatis:** 40 ayat menjadi 8 video berisi 5 ayat, masing-masing dengan thumbnail.
+
+![Contoh potong otomatis](docs/gambar/contoh-potong.jpg)
+
 ## Fitur
 
 ### Mengenali ayat
@@ -43,8 +59,6 @@
 - Surah baru bisa memulai video baru; sisa ayat bisa digabung ke video terakhir
 - Batas bisa digeser per ayat, dan tiap potongan bisa diputar dulu
 - Simpan semuanya sekaligus, lengkap dengan thumbnail
-
-![Menu Potong](docs/gambar/potong.png)
 
 ### Thumbnail
 - Gambar dari adegan mana pun dalam video
