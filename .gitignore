@@ -4,3 +4,4 @@ test/audio
 .DS_Store
 .cert
 .wrangler
+.env

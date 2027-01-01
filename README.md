@@ -4,7 +4,7 @@
 
 **Tidak ada rekaman yang diunggah. Semua berjalan di browser, tanpa akun dan tanpa watermark.**
 
-**[Buka Tartil Studio](https://tartil-studio.hashmi.workers.dev)**
+**[Buka Tartil Studio](https://tartil-studio.sanad-id.workers.dev)**
 
 ![Halaman depan Tartil Studio](docs/gambar/depan.png)
 
