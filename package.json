@@ -1,0 +1,38 @@
+{
+  "name": "tartil-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.ts",
+    "bench": "node scripts/bench.ts",
+    "tailnet": "vite build && vite preview --config vite.tailnet.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^6.0.1",
+    "@fontsource/amiri-quran": "^6.0.1",
+    "@fontsource/inter": "^6.0.2",
+    "@fontsource/lateef": "^6.0.1",
+    "@fontsource/lora": "^6.0.2",
+    "@fontsource/montserrat": "^6.0.2",
+    "@fontsource/noto-naskh-arabic": "^6.0.1",
+    "@fontsource/oswald": "^6.0.2",
+    "@fontsource/plus-jakarta-sans": "^6.0.2",
+    "@fontsource/poppins": "^6.0.0",
+    "@fontsource/scheherazade-new": "^6.0.1",
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

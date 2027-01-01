@@ -1,0 +1,6 @@
+// The controls of every panel.
+export const slide = (label: string, value: number, min: number, max: number, set: (v: number) => void, show = (v: number) => String(v), step = 1) => <label className="slide"><span>{label}</span><output>{show(value)}</output><input type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ "--at": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} onChange={(e) => set(+e.target.value)} /></label>;
+export const tint = (label: string, value: string, set: (v: string) => void) => <label>{label}<input type="color" value={value} onChange={(e) => set(e.target.value)} /></label>;
+export const pick = <T extends string>(name: string, now: T, all: readonly (readonly [T, string])[], set: (v: T) => void) => <div className="pair" role="group" aria-label={name}>{all.map(([k, t]) => <button key={k} aria-pressed={k === now} onClick={() => set(k)}>{t}</button>)}</div>;
+export const check = (label: string, on: boolean, set: (v: boolean) => void) => <label>{label}<input type="checkbox" role="switch" className="switch" checked={on} onChange={(e) => set(e.target.checked)} /></label>;
+export const share = (v: number) => `${Math.round(v * 100)}%`;
