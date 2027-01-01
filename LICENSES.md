@@ -10,7 +10,7 @@ membaca keduanya. File lain tidak ditulis ulang. Untuk rilis komersial tetap seb
 | Komponen | Lisensi | Komersial | Kewajiban |
 |---|---|---|---|
 | TinyASR (mesin dan model Arab) | Apache-2.0 | Ya | Sertakan lisensi (`public/engine/LICENSE-tinyasr.txt`) |
-| Silero VAD | MIT | Ya | Sertakan pemberitahuan hak cipta |
+| Silero VAD | MIT | Ya | Sertakan pemberitahuan hak cipta (`public/engine/LICENSE-silero-vad.txt`) |
 | React, Vite, dan dependensinya | MIT, ISC, BSD-3, Apache-2.0 | Ya | Sertakan pemberitahuan |
 | Mediabunny | MPL-2.0 | Ya | Bila file Mediabunny diubah, buka perubahannya |
 | Font: Amiri, Amiri Quran, Scheherazade New, Noto Naskh Arabic, Lateef, Plus Jakarta Sans, Inter, Poppins, Montserrat, Lora, Oswald | OFL-1.1 | Ya | Jangan dijual sebagai font tersendiri; sertakan hak cipta dan teks lisensi saat rilis |

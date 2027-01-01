@@ -28,3 +28,7 @@ Server produksi tidak boleh mengirim `Content-Encoding: gzip` untuk `*.gz` (bila
 - **Studio**: Arab satu baris, terjemahan tebal paling banyak dua baris, nomor ayat dalam lingkaran, tepi video digelapkan, nama surah di pojok. Polanya dipelajari dari video publik Ngajilah TV; logo dan font mereka tidak dipakai.
 - **Film**: teks putih bergaris tipis di bawah tengah, paling banyak dua baris, mengacu pada panduan subtitle Netflix.
 - Tampilan aplikasi memakai abu-abu netral dan satu aksen (`src/app.css`), terang atau gelap mengikuti perangkat.
+
+## Referensi
+
+Alur kerja Tartil Studio terinspirasi dari [kajian-transcriber](https://github.com/ghozysamudra/kajian-transcriber) ([srt.syameela.id](https://srt.syameela.id)) karya ghozysamudra. Repo itu dipakai sebagai referensi; riwayat lengkapnya ada di [LICENSES.md](LICENSES.md). Terima kasih.
