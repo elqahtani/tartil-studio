@@ -4,6 +4,8 @@
 
 **Tidak ada rekaman yang diunggah. Semua berjalan di browser, tanpa akun dan tanpa watermark.**
 
+**[Buka Tartil Studio](https://tartil-studio.hashmi.workers.dev)**
+
 ![Halaman depan Tartil Studio](docs/gambar/depan.png)
 
 ## Contoh hasil
@@ -98,6 +100,8 @@ Satu rekaman An-Naba' 1–40 (4 menit 56 detik), dengan gaya Studio. Ayatnya dik
     npm run dev      # http://localhost:5180
     npm run build    # situs statis di dist/
     npm test
+
+Untuk menayangkan di Cloudflare Workers: `npx wrangler@4 login`, lalu `npm run deploy` (pengaturan di `wrangler.jsonc`). Tidak ada kode yang berjalan di server. Model suara dibagi dua saat build karena Cloudflare membatasi 25 MiB per file.
 
 `dist/` adalah situs statis biasa. Server tidak boleh mengirim `Content-Encoding: gzip` untuk `*.gz` (bila terjadi, aplikasi tetap bisa membacanya).
 

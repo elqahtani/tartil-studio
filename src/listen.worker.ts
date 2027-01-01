@@ -13,19 +13,21 @@ export type FromWorker =
 const peaksOf = (db: number[]) => { const out: number[] = []; for (let i = 0; i < db.length; i += 5) out.push(Math.round(Math.max(0, Math.min(99, (Math.max(...db.slice(i, i + 5)) + 55) * 2.2)))); return out; };
 const say = (m: FromWorker) => postMessage(m);
 
-async function load(url: string, onBytes: (n: number) => void): Promise<Uint8Array> {
+/** How many files the build divides the model into; see vite.config.ts. */
+declare const MODEL_PARTS: number;
+async function load(url: string, onBytes: (n: number) => void, files = 1): Promise<Uint8Array> {
   const cache = await caches.open("tartil-engine-1").catch(() => null);
-  let response = await cache?.match(url);
-  if (!response) {
-    response = await fetch(url);
-    if (!response.ok || !response.body) throw new Error(`Gagal mengunduh ${url} (${response.status})`);
-    const parts: Uint8Array[] = [], reader = response.body.getReader();
+  const kept = await cache?.match(url); if (kept) return new Uint8Array(await kept.arrayBuffer());
+  const parts: Uint8Array[] = [];
+  for (let i = 1; i <= files; i++) {
+    const name = files > 1 ? `${url}.${i}` : url, response = await fetch(name);
+    if (!response.ok || !response.body) throw new Error(`Gagal mengunduh ${name} (${response.status})`);
+    const reader = response.body.getReader();
     for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); onBytes(value.length); }
-    const blob = new Blob(parts as BlobPart[]);
-    await cache?.put(url, new Response(blob)).catch(() => {});
-    return new Uint8Array(await blob.arrayBuffer());
   }
-  return new Uint8Array(await response.arrayBuffer());
+  const blob = new Blob(parts as BlobPart[]);
+  await cache?.put(url, new Response(blob)).catch(() => {});
+  return new Uint8Array(await blob.arrayBuffer());
 }
 
 onmessage = async ({ data }: MessageEvent<{ file: File; surah?: number; beam: number; base: string }>) => {
@@ -34,7 +36,7 @@ onmessage = async ({ data }: MessageEvent<{ file: File; surah?: number; beam: nu
     let bytes = 0;
     const count = (n: number) => { bytes += n; say({ type: "status", text: `Mengunduh model suara (sekali saja) · ${(bytes / 1e6).toFixed(0)} dari 34 MB`, done: Math.min(1, bytes / 34.1e6) }); };
     say({ type: "status", text: "Menyiapkan mesin suara", done: 0 });
-    const [wasm, model, vad, text] = await Promise.all([load(`${base}engine/tinyasr.wasm`, count), load(`${base}engine/ar.tzf.gz`, count), load(`${base}engine/silero_vad.onnx.gz`, count), fetch(`${base}data/quran-simple.txt`).then((r) => r.text())]);
+    const [wasm, model, vad, text] = await Promise.all([load(`${base}engine/tinyasr.wasm`, count), load(`${base}engine/ar.tzf.gz`, count, MODEL_PARTS), load(`${base}engine/silero_vad.onnx.gz`, count), fetch(`${base}data/quran-simple.txt`).then((r) => r.text())]);
     const quran = readQuran(text);
     const asr = await ArabicRecognizer.load(wasm, await gunzip(model), await gunzip(vad));
     const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });

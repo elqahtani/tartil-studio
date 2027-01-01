@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test test/*.test.ts",
     "bench": "node scripts/bench.ts",
+    "deploy": "npm run build && npx wrangler@4 deploy",
     "tailnet": "vite build && vite preview --config vite.tailnet.config.ts"
   },
   "dependencies": {

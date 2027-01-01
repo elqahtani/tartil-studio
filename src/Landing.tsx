@@ -14,46 +14,41 @@ import { ThemeButton } from "./theme.tsx";
 
 interface Texts { quran: Quran | null; meanings: Map<string, string>; english: Map<string, string>; madinah: Madinah }
 const REPO = "https://github.com/elqahtani/tartil-studio";
-const STAY = 4, SHOWN = ["Studio", "Film", "Mushaf", "Tegas"].map((n) => STYLES.find((s) => s.name === n)!);
+const SHOWN = ["Studio", "Film", "Mushaf", "Tegas"].map((n) => STYLES.find((s) => s.name === n)!);
 
 /** Verses of a surah read at an even pace. */
 function recite(q: Quran, surah: number, count: number, seconds: number): Ayah[] {
   const first = q.verses.findIndex((v) => v.surah === surah && v.ayah === 1);
   return Array.from({ length: count }, (_, i) => { const n = q.verses[first + i].count; return { id: `${surah}-${i}`, verse: first + i, start: i * seconds + 0.1, end: (i + 1) * seconds - 0.15, confidence: 1, fromWord: 0, toWord: n, times: Array(n).fill(null) }; });
 }
-/** Hills at dusk, in place of a recording. */
-function dusk(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t: number) {
-  const sky = c.createLinearGradient(0, y, 0, y + h); sky.addColorStop(0, "#16355f"); sky.addColorStop(0.45, "#5d7f9f"); sky.addColorStop(0.68, "#e0b483"); c.fillStyle = sky; c.fillRect(x, y, w, h);
-  c.fillStyle = "#fbe3b6"; c.beginPath(); c.arc(x + w * 0.57, y + h * 0.56, h * 0.045, 0, 7); c.fill();
-  [["#6f7f8c", 0.66, 0.05], ["#3f5769", 0.74, 0.07], ["#1f3546", 0.84, 0.06]].forEach(([colour, at, tall], i) => {
-    c.fillStyle = colour as string; c.beginPath(); c.moveTo(x, y + h);
-    for (let k = 0; k <= 48; k++) { const u = k / 48, a = u * (5 + i * 2) + i * 2.1 + t * 0.012 * (i + 1); c.lineTo(x + w * u, y + h * ((at as number) - (tall as number) * (Math.sin(a) * 0.6 + Math.sin(a * 2.3 + i) * 0.4))); }
-    c.lineTo(x + w, y + h); c.fill();
-  });
-}
+/** A silent excerpt of a real recording, An-Naba' 6 to 10, with the times that Tartil found in it. */
+const SAMPLE = { file: "demo/an-naba-6-10.mp4", size: [848, 480] as Size, surah: 78, from: 6, began: 37.5, length: 24.8, x: 60,
+  verses: [[37.76, 42.32, [38.12, 38.6, 39.88, 40.68]], [43.02, 46.64, [43.4, 44.84]], [47.4, 51.42, [47.88, 49.64]], [52.22, 56.64, [52.76, 53.88, 55.16]], [57.44, 61.34, [57.88, 59, 59.8]]] as [number, number, number[]][] };
+const sampleVerses = (q: Quran): Ayah[] => SAMPLE.verses.map(([start, end, words], i) => { const verse = q.verses.findIndex((v) => v.surah === SAMPLE.surah && v.ayah === SAMPLE.from + i), at = (t: number) => t - SAMPLE.began; return { id: `contoh-${i}`, verse, start: at(start), end: at(end), confidence: 1, fromWord: 0, toWord: q.verses[verse].count, times: words.map((w) => [at(w), at(w) + 0.3] as [number, number]) }; });
 
 function Demo({ quran, meanings, english, madinah }: Texts) {
-  const canvas = useRef<HTMLCanvasElement>(null), [ratio, setRatio] = useState<Ratio>("16:9"), [style, setStyle] = useState(SHOWN[0]), [own, setOwn] = useState(false), [verse, setVerse] = useState(0), [ready, setReady] = useState("");
+  const canvas = useRef<HTMLCanvasElement>(null), film = useRef<HTMLVideoElement>(null), [ratio, setRatio] = useState<Ratio>("16:9"), [style, setStyle] = useState(SHOWN[0]), [own, setOwn] = useState(false), [verse, setVerse] = useState(0), [ready, setReady] = useState("");
   const [W, H] = RATIOS.find((r) => r.id === ratio)!.size.map((s) => s / 2) as Size, look = useMemo(() => ({ ...DEFAULT_LOOK, ...style.look }), [style]);
   useEffect(() => { let on = true; void loadFonts(look, []).then(() => on && setReady(style.name)); return () => { on = false; }; }, [look, style]);
-  const ayahs = useMemo(() => (quran ? recite(quran, 112, 4, STAY) : []), [quran]);
+  const ayahs = useMemo(() => (quran ? sampleVerses(quran) : []), [quran]);
   const cues = useMemo(() => (quran ? cuesOf(quran, meanings, ayahs, { ...DEFAULTS, length: { ...DEFAULTS.length, ...style.length }, mark: look.numberStyle, english: style.english ? english : undefined, madinah: arabicFontOf(look).installedAs ? madinah : undefined, ruler: rulerFor(look, [W, H]), surahNames: SURAHS }) : []), [quran, meanings, english, madinah, ayahs, style, look, W, H, ready]);
-  const began = useRef(0), still = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const still = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  // Some browsers start a silent film only when asked to, and not at all to save power: then its first picture stays.
+  useEffect(() => { const v = film.current!; v.muted = true; if (still) v.currentTime = 1; else void v.play().catch(() => {}); }, [still]);
   useEffect(() => {
-    let id = 0, last = -1, on = true;
+    let id = 0, last = -1;
     const draw = () => {
-      const c = canvas.current; if (!c) return;
-      const t = still ? 1 : ((performance.now() - began.current) / 1000) % (STAY * 4), now = Math.floor(t / STAY);
-      if (now !== last) { if (last >= 0 && !own) setRatio(RATIOS[now].id); last = now; setVerse(now); }
-      if (c.getBoundingClientRect().bottom > 0) composeFrame(c.getContext("2d")!, [W, H], { size: [1600, 900], draw: (x, a, b, w, h) => dusk(x, a, b, w, h, t) }, cueAt(cues, t), t, look, { ...DEFAULT_FRAMING, ratio }, cornerAt(cues, t));
-      if (!still) id = requestAnimationFrame(draw);
+      id = requestAnimationFrame(draw);
+      const c = canvas.current, v = film.current; if (!c || !v || c.getBoundingClientRect().bottom < 0) return;
+      const t = v.currentTime || 1, now = Math.max(0, ayahs.findLastIndex((a) => a.start <= t));
+      if (now !== last) { if (last >= 0 && !own) setRatio(RATIOS[now % RATIOS.length].id); last = now; setVerse(now); }
+      composeFrame(c.getContext("2d")!, [W, H], v.readyState > 1 ? { size: SAMPLE.size, draw: (x, a, b, w, h) => x.drawImage(v, a, b, w, h) } : null, cueAt(cues, t), t, look, { ...DEFAULT_FRAMING, ratio, x: SAMPLE.x }, cornerAt(cues, t));
     };
-    began.current ||= performance.now(); draw(); void loadFonts(look, cues).then(() => on && still && draw());
-    return () => { on = false; cancelAnimationFrame(id); };
-  }, [cues, look, ratio, W, H, own, still]);
+    draw(); void loadFonts(look, cues); return () => cancelAnimationFrame(id);
+  }, [cues, ayahs, look, ratio, W, H, own]);
   return <figure className="demo">
-    <div className="show"><canvas ref={canvas} width={W} height={H} role="img" aria-label="Contoh hasil: surah Al-Ikhlas dengan subtitle Arab dan terjemahan" style={{ aspectRatio: `${W}/${H}`, [W >= H && W / H > 1.3 ? "width" : "height"]: "100%" }} /></div>
-    <div className="beat" aria-hidden="true">{[1, 2, 3, 4].map((n, i) => <span key={n} className={i === verse ? "on" : ""}>{n}</span>)}</div>
+    <div className="show"><video ref={film} src={import.meta.env.BASE_URL + SAMPLE.file} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} /><canvas ref={canvas} width={W} height={H} role="img" aria-label="Contoh hasil: An-Naba' 6 sampai 10 dengan subtitle Arab dan terjemahan" style={{ aspectRatio: `${W}/${H}`, [W >= H && W / H > 1.3 ? "width" : "height"]: "100%" }} /></div>
+    <div className="beat" aria-hidden="true">{SAMPLE.verses.map((_, i) => SAMPLE.from + i).map((n, i) => <span key={n} className={i === verse ? "on" : ""}>{n}</span>)}</div>
     <figcaption><div className="pair" role="group" aria-label="Ukuran contoh">{RATIOS.map((r) => <button key={r.id} aria-pressed={r.id === ratio} title={r.use} onClick={() => { setOwn(true); setRatio(r.id); }}>{r.id}</button>)}</div>
       <div className="pair" role="group" aria-label="Gaya contoh">{SHOWN.map((s) => <button key={s.name} aria-pressed={s === style} onClick={() => setStyle(s)}>{s.name}</button>)}</div></figcaption>
   </figure>;
